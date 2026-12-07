@@ -86,7 +86,7 @@
         background: #283548;
       }
 
-      /* 中央核心題目視窗區 (對應上下左右四個彈出視窗的中心) */
+      /* 中央核心題目視窗區 */
       .center-arena {
         width: 360px;
         height: 270px;
@@ -201,6 +201,28 @@
         color: var(--text-muted);
       }
 
+      /* 視窗誤關暫停救援橫幅 */
+      .reopen-banner {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.96);
+        border-radius: 17px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 20;
+      }
+
+      .reopen-banner p {
+        color: var(--accent-amber);
+        font-weight: bold;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+
       /* 大廳覆蓋層 / 結算畫面 */
       .overlay-card {
         position: fixed;
@@ -217,15 +239,15 @@
         background: var(--panel-bg);
         border: 1px solid var(--border-color);
         border-radius: 20px;
-        padding: 32px;
-        width: 90%;
-        max-width: 520px;
+        padding: 30px;
+        width: 92%;
+        max-width: 540px;
         text-align: center;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
       }
 
       .modal-box h1 {
-        font-size: 2.2rem;
+        font-size: 2.1rem;
         margin-bottom: 8px;
         background: linear-gradient(90deg, #38bdf8, #818cf8);
         background-clip: text;
@@ -237,14 +259,74 @@
         color: var(--text-muted);
         font-size: 0.95rem;
         line-height: 1.6;
-        margin-bottom: 22px;
+        margin-bottom: 18px;
+      }
+
+      /* 失敗結算詳情卡片 */
+      .gameover-detail {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 18px;
+        text-align: left;
+      }
+
+      .gameover-reason {
+        color: #fca5a5;
+        font-weight: bold;
+        font-size: 1.05rem;
+        margin-bottom: 12px;
+        text-align: center;
+      }
+
+      .detail-row {
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: rgba(30, 41, 59, 0.75);
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        line-height: 1.45;
+      }
+
+      .detail-row span.tag {
+        display: inline-block;
+        font-size: 0.8rem;
+        padding: 2px 8px;
+        border-radius: 6px;
+        margin-right: 8px;
+        font-weight: bold;
+      }
+
+      .detail-row.q-row span.tag {
+        background: rgba(56, 189, 248, 0.2);
+        color: #7dd3fc;
+      }
+
+      .detail-row.a-row span.tag {
+        background: rgba(34, 197, 94, 0.2);
+        color: #4ade80;
+      }
+
+      .detail-row.a-row strong {
+        color: #4ade80;
+      }
+
+      .score-summary {
+        display: flex;
+        justify-content: space-around;
+        padding-top: 8px;
+        border-top: 1px solid #1e293b;
+        margin-top: 8px;
+        font-size: 0.95rem;
+        color: var(--text-muted);
       }
 
       .mode-selector {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
-        margin-bottom: 22px;
+        margin-bottom: 20px;
       }
 
       .mode-btn {
@@ -278,7 +360,7 @@
       .primary-btn {
         width: 100%;
         padding: 14px;
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         font-weight: bold;
         border: none;
         border-radius: 12px;
@@ -427,6 +509,18 @@
       <div style="font-size: 0.78rem; color: #64748b">
         支援滑鼠點擊四周視窗 或 鍵盤 W A S D / 方向鍵
       </div>
+
+      <!-- 若自動重開子視窗被瀏覽器攔截時的救援按鈕 -->
+      <div class="reopen-banner hidden" id="reopen-banner">
+        <p>⚠️ 偵測到選項視窗被關閉，且自動重開遭到瀏覽器阻擋！</p>
+        <button
+          class="primary-btn"
+          style="padding: 10px; font-size: 1rem"
+          onclick="manualRestoreWindows()"
+        >
+          🔄 點擊恢復遺失視窗並繼續
+        </button>
+      </div>
     </main>
 
     <!-- 開始大廳 / Game Over 結算視窗 -->
@@ -438,6 +532,35 @@
             >上下左右將彈出 4 個獨立視窗</strong
           >作為選項。限時內選出正確方位，答錯或超時即結束遊戲！
         </p>
+
+        <!-- 失敗時顯示題目與正確答案 -->
+        <div class="gameover-detail hidden" id="gameover-detail">
+          <div class="gameover-reason" id="go-reason">❌ 選錯了！</div>
+          <div class="detail-row q-row">
+            <span class="tag">當時題目</span><span id="go-question">-</span>
+          </div>
+          <div class="detail-row a-row">
+            <span class="tag">正確答案</span><strong id="go-answer">-</strong>
+          </div>
+          <div class="score-summary">
+            <div>
+              本次得分：<strong
+                id="go-score"
+                style="color: #38bdf8; font-size: 1.2rem"
+                >0</strong
+              >
+              分
+            </div>
+            <div>
+              歷史最高：<strong
+                id="go-best"
+                style="color: #22c55e; font-size: 1.2rem"
+                >0</strong
+              >
+              分
+            </div>
+          </div>
+        </div>
 
         <div class="popup-warning" id="popup-warning">
           ⚠️ <strong>偵測到瀏覽器阻擋了彈出視窗！</strong><br />
@@ -591,21 +714,26 @@
 
       let currentMode = "logic"; // 'logic' | 'quiz'
       let childWindows = {}; // { top: Window, bottom: Window, left: Window, right: Window }
+      let currentRoundPayloads = {}; // 記錄本回合各方位視窗應顯示的內容，供誤關重開時立即恢復
+      let reopenCooldown = {}; // 防止短時間重複觸發重開
       let readyCount = 0;
 
       let isPlaying = false;
+      let isPausedForPopup = false;
       let score = 0;
       let combo = 0;
       let bestScore = Number(localStorage.getItem("endless_choice_best") || 0);
-      let validAnswers = []; // 本回合允許的正確方位陣列
+      let validAnswers = [];
+      let currentQuestionText = "";
+      let currentCorrectAnswerText = "";
+
       let timerInterval = null;
-      let timeLimit = 3500; // 初始每題 3.5 秒
+      let timeLimit = 3500;
       let timeLeft = 3500;
       let soundEnabled = true;
 
       document.getElementById("best-val").textContent = bestScore;
 
-      // 載入題庫
       function loadQuizzes() {
         const saved = localStorage.getItem("endless_choice_quizzes");
         if (!saved) {
@@ -668,8 +796,8 @@
       }
 
       function playCorrectSound() {
-        playTone(523.25, "sine", 0.12, 0); // C5
-        playTone(659.25, "sine", 0.18, 0.08); // E5
+        playTone(523.25, "sine", 0.12, 0);
+        playTone(659.25, "sine", 0.18, 0.08);
       }
 
       function playWrongSound() {
@@ -677,11 +805,8 @@
         playTone(155, "sawtooth", 0.35, 0.15);
       }
 
-      // ================= 3. 五視窗開啟與螢幕座標計算 =================
-      function openFourSatelliteWindows() {
-        closeAllChildren();
-        readyCount = 0;
-
+      // ================= 3. 五視窗開啟、座標計算與誤關重開 =================
+      function getWindowLayout() {
         const sw = window.screen.availWidth;
         const sh = window.screen.availHeight;
         const sl = window.screen.availLeft || 0;
@@ -690,48 +815,112 @@
         const cx = sl + Math.floor(sw / 2);
         const cy = st + Math.floor(sh / 2);
 
-        // 依螢幕大小自適應子視窗尺寸，避免重疊或超出邊界
         const winW = Math.min(250, Math.floor(sw * 0.22));
         const winH = Math.min(175, Math.floor(sh * 0.22));
         const centerHalfW = 195;
         const centerHalfH = 150;
         const gap = 16;
 
-        const positions = {
-          top: {
-            left: cx - Math.floor(winW / 2),
-            top: Math.max(st + 8, cy - centerHalfH - winH - gap),
-          },
-          bottom: {
-            left: cx - Math.floor(winW / 2),
-            top: Math.min(st + sh - winH - 10, cy + centerHalfH + gap),
-          },
-          left: {
-            left: Math.max(sl + 10, cx - centerHalfW - winW - gap),
-            top: cy - Math.floor(winH / 2),
-          },
-          right: {
-            left: Math.min(sl + sw - winW - 10, cx + centerHalfW + gap),
-            top: cy - Math.floor(winH / 2),
+        return {
+          winW,
+          winH,
+          positions: {
+            top: {
+              left: cx - Math.floor(winW / 2),
+              top: Math.max(st + 8, cy - centerHalfH - winH - gap),
+            },
+            bottom: {
+              left: cx - Math.floor(winW / 2),
+              top: Math.min(st + sh - winH - 10, cy + centerHalfH + gap),
+            },
+            left: {
+              left: Math.max(sl + 10, cx - centerHalfW - winW - gap),
+              top: cy - Math.floor(winH / 2),
+            },
+            right: {
+              left: Math.min(sl + sw - winW - 10, cx + centerHalfW + gap),
+              top: cy - Math.floor(winH / 2),
+            },
           },
         };
+      }
+
+      function openSingleSatelliteWindow(pos) {
+        const { winW, winH, positions } = getWindowLayout();
+        const { left, top } = positions[pos];
+        const features = `width=${winW},height=${winH},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=no`;
+        const win = window.open(
+          `option.html?pos=${pos}`,
+          `endless_choice_${pos}`,
+          features,
+        );
+
+        if (!win || win.closed || typeof win.closed === "undefined") {
+          return null;
+        }
+        childWindows[pos] = win;
+        return win;
+      }
+
+      function openFourSatelliteWindows() {
+        closeAllChildren();
+        readyCount = 0;
 
         for (const pos of DIRS) {
-          const { left, top } = positions[pos];
-          const features = `width=${winW},height=${winH},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=no`;
-          const win = window.open(
-            `option.html?pos=${pos}`,
-            `endless_choice_${pos}`,
-            features,
-          );
-
-          if (!win || win.closed || typeof win.closed === "undefined") {
+          const win = openSingleSatelliteWindow(pos);
+          if (!win) {
             closeAllChildren();
             return false;
           }
-          childWindows[pos] = win;
         }
         return true;
+      }
+
+      // 遊戲進行中若子視窗被誤關，自動重新開啟並補回題目選項
+      function ensureSatelliteWindowAlive(pos) {
+        if (!isPlaying) return;
+        const win = childWindows[pos];
+        if (win && !win.closed) return;
+
+        const now = Date.now();
+        if (reopenCooldown[pos] && now - reopenCooldown[pos] < 350) return;
+        reopenCooldown[pos] = now;
+
+        const reopened = openSingleSatelliteWindow(pos);
+        if (reopened) {
+          isPausedForPopup = false;
+          document.getElementById("reopen-banner").classList.add("hidden");
+          // 備援派發選項（避免重開過快錯過 OPTION_READY）
+          setTimeout(() => {
+            if (
+              isPlaying &&
+              childWindows[pos] &&
+              !childWindows[pos].closed &&
+              currentRoundPayloads[pos]
+            ) {
+              childWindows[pos].postMessage(currentRoundPayloads[pos], "*");
+            }
+          }, 250);
+        } else {
+          // 若瀏覽器攔截了非點擊觸發的重開，暫停倒數並提示一鍵恢復
+          isPausedForPopup = true;
+          document.getElementById("reopen-banner").classList.remove("hidden");
+        }
+      }
+
+      function manualRestoreWindows() {
+        if (!isPlaying) return;
+        let allOk = true;
+        for (const pos of DIRS) {
+          if (!childWindows[pos] || childWindows[pos].closed) {
+            const w = openSingleSatelliteWindow(pos);
+            if (!w) allOk = false;
+          }
+        }
+        if (allOk) {
+          isPausedForPopup = false;
+          document.getElementById("reopen-banner").classList.add("hidden");
+        }
       }
 
       function closeAllChildren() {
@@ -743,17 +932,7 @@
         childWindows = {};
       }
 
-      // 關閉或重新整理主視窗時，自動清除所有子視窗
       window.addEventListener("beforeunload", closeAllChildren);
-
-      function broadcastToChildren(payload) {
-        for (const pos of DIRS) {
-          const win = childWindows[pos];
-          if (win && !win.closed) {
-            win.postMessage(payload, "*");
-          }
-        }
-      }
 
       // ================= 4. 跨視窗通訊監聽 =================
       window.addEventListener("message", (event) => {
@@ -761,21 +940,34 @@
         if (!data || !data.type) return;
 
         if (data.type === "OPTION_READY") {
-          readyCount++;
-          // 當 4 個子視窗都載入完成後，立即派發第一題
-          if (readyCount >= 4 && isPlaying) {
-            nextRound();
+          if (!isPlaying) return;
+          // 若是遊戲中途誤關後重開的視窗，直接補傳該方位的當前題目選項
+          if (currentRoundPayloads[data.pos]) {
+            const win = childWindows[data.pos];
+            if (win && !win.closed) {
+              win.postMessage(currentRoundPayloads[data.pos], "*");
+            }
+          } else {
+            // 剛開局等待四個視窗全數就緒
+            readyCount++;
+            if (readyCount >= 4) {
+              nextRound();
+            }
+          }
+        } else if (data.type === "OPTION_CLOSED") {
+          // 收到子視窗關閉通知，若仍在遊玩中則立刻重開
+          if (isPlaying && data.pos) {
+            setTimeout(() => ensureSatelliteWindowAlive(data.pos), 60);
           }
         } else if (data.type === "OPTION_CLICKED") {
-          if (isPlaying) {
+          if (isPlaying && !isPausedForPopup) {
             handlePlayerChoice(data.pos);
           }
         }
       });
 
-      // 鍵盤操作支援 (WASD 與方向鍵)
       window.addEventListener("keydown", (e) => {
-        if (!isPlaying) return;
+        if (!isPlaying || isPausedForPopup) return;
         const keyMap = {
           ArrowUp: "top",
           KeyW: "top",
@@ -800,6 +992,11 @@
           return;
         }
 
+        currentRoundPayloads = {};
+        validAnswers = [];
+        isPausedForPopup = false;
+        document.getElementById("reopen-banner").classList.add("hidden");
+
         const opened = openFourSatelliteWindows();
         if (!opened) {
           document.getElementById("popup-warning").style.display = "block";
@@ -811,11 +1008,10 @@
 
         score = 0;
         combo = 0;
-        timeLimit = currentMode === "logic" ? 3500 : 6000; // 快問快答閱讀時間較長
+        timeLimit = currentMode === "logic" ? 3500 : 6000;
         isPlaying = true;
         updateHUD();
 
-        // 備援機制：若部分視窗早於監聽器就緒，500ms 後強制開題
         setTimeout(() => {
           if (isPlaying && validAnswers.length === 0) {
             nextRound();
@@ -830,7 +1026,6 @@
         let isRed = false;
         let valid = [];
 
-        // 隨分數解鎖更燒腦的邏輯題型
         const pool = ["direct"];
         if (score >= 3) pool.push("not");
         if (score >= 6) pool.push("red_reverse");
@@ -869,7 +1064,6 @@
           }
         }
 
-        // 更新中央視窗
         const promptEl = document.getElementById("prompt-text");
         promptEl.className = "prompt-text" + (isRed ? " red-trap" : "");
         promptEl.textContent = text;
@@ -878,20 +1072,20 @@
         document.getElementById("sub-hint").textContent = subHint;
 
         validAnswers = valid;
+        currentQuestionText = isRed ? `${text}（紅字反轉陷阱）` : text;
+        currentCorrectAnswerText = valid.map((d) => DIR_LABELS[d]).join(" 或 ");
 
-        // 通知四個子視窗顯示方向按鈕
         for (const pos of DIRS) {
+          const payload = {
+            type: "UPDATE_OPTION",
+            mode: "logic",
+            pos: pos,
+            label: DIR_LABELS[pos],
+          };
+          currentRoundPayloads[pos] = payload;
           const win = childWindows[pos];
           if (win && !win.closed) {
-            win.postMessage(
-              {
-                type: "UPDATE_OPTION",
-                mode: "logic",
-                pos: pos,
-                label: DIR_LABELS[pos],
-              },
-              "*",
-            );
+            win.postMessage(payload, "*");
           }
         }
       }
@@ -899,8 +1093,6 @@
       function generateQuizRound() {
         const item = quizBank[Math.floor(Math.random() * quizBank.length)];
         const correctText = item.options[0];
-
-        // 將 4 個選項隨機洗牌分配給 top, bottom, left, right
         const shuffled = [...item.options].sort(() => Math.random() - 0.5);
         let correctDir = "top";
 
@@ -908,17 +1100,16 @@
           if (shuffled[idx] === correctText) {
             correctDir = pos;
           }
+          const payload = {
+            type: "UPDATE_OPTION",
+            mode: "quiz",
+            pos: pos,
+            label: shuffled[idx],
+          };
+          currentRoundPayloads[pos] = payload;
           const win = childWindows[pos];
           if (win && !win.closed) {
-            win.postMessage(
-              {
-                type: "UPDATE_OPTION",
-                mode: "quiz",
-                pos: pos,
-                label: shuffled[idx],
-              },
-              "*",
-            );
+            win.postMessage(payload, "*");
           }
         });
 
@@ -931,6 +1122,8 @@
           "從上下左右四個視窗選出正確答案";
 
         validAnswers = [correctDir];
+        currentQuestionText = item.q;
+        currentCorrectAnswerText = `${correctText}（位於：${DIR_LABELS[correctDir]}方視窗）`;
       }
 
       function nextRound() {
@@ -939,7 +1132,6 @@
 
         if (currentMode === "logic") {
           generateLogicRound();
-          // 每 4 題縮短 0.25 秒，最低降至 1.1 秒
           timeLimit = Math.max(1100, 3500 - Math.floor(score / 4) * 250);
         } else {
           generateQuizRound();
@@ -957,6 +1149,16 @@
             clearInterval(timerInterval);
             return;
           }
+
+          // 持續巡檢是否有子視窗被誤關，若有則立即補開
+          for (const pos of DIRS) {
+            if (!childWindows[pos] || childWindows[pos].closed) {
+              ensureSatelliteWindowAlive(pos);
+            }
+          }
+
+          if (isPausedForPopup) return;
+
           timeLeft -= step;
           const pct = Math.max(0, (timeLeft / timeLimit) * 100);
           timerBar.style.width = pct + "%";
@@ -973,12 +1175,11 @@
       }
 
       function handlePlayerChoice(chosenPos) {
-        if (!isPlaying) return;
+        if (!isPlaying || isPausedForPopup) return;
 
         const arena = document.getElementById("arena");
 
         if (validAnswers.includes(chosenPos)) {
-          // 答對
           playCorrectSound();
           score++;
           combo++;
@@ -988,7 +1189,6 @@
           }
           updateHUD();
 
-          // 視覺回饋
           arena.classList.remove("flash-correct");
           void arena.offsetWidth;
           arena.classList.add("flash-correct");
@@ -1002,7 +1202,6 @@
 
           nextRound();
         } else {
-          // 答錯
           if (childWindows[chosenPos] && !childWindows[chosenPos].closed) {
             childWindows[chosenPos].postMessage(
               { type: "FEEDBACK", status: "wrong" },
@@ -1015,32 +1214,52 @@
 
       function triggerGameOver(reason) {
         isPlaying = false;
+        isPausedForPopup = false;
         clearInterval(timerInterval);
         playWrongSound();
 
         const arena = document.getElementById("arena");
         arena.classList.add("flash-wrong");
 
-        // 短暫停頓讓玩家看清錯誤回饋後，自動關閉四周視窗並顯示結算
+        // 讓正確答案的視窗閃爍綠光提示，方便玩家看清正確位置
+        for (const rightPos of validAnswers) {
+          if (childWindows[rightPos] && !childWindows[rightPos].closed) {
+            childWindows[rightPos].postMessage(
+              { type: "FEEDBACK", status: "correct" },
+              "*",
+            );
+          }
+        }
+
         setTimeout(() => {
           arena.classList.remove("flash-wrong");
           closeAllChildren();
 
           document.getElementById("modal-title").textContent = "GAME OVER";
-          document.getElementById("modal-desc").innerHTML =
-            `<strong style="color: #fca5a5; font-size: 1.1rem;">${reason}</strong><br><br>` +
-            `本次得分：<strong style="color: #38bdf8; font-size: 1.4rem;">${score}</strong> 分 ｜ ` +
-            `歷史最高：<strong style="color: #22c55e; font-size: 1.2rem;">${bestScore}</strong> 分`;
+          document.getElementById("modal-desc").classList.add("hidden");
+          document.getElementById("gameover-detail").classList.remove("hidden");
+
+          document.getElementById("go-reason").textContent = reason;
+          document.getElementById("go-question").textContent =
+            currentQuestionText || "（無題目紀錄）";
+          document.getElementById("go-answer").textContent =
+            currentCorrectAnswerText || "（無解答紀錄）";
+          document.getElementById("go-score").textContent = score;
+          document.getElementById("go-best").textContent = bestScore;
 
           document.getElementById("start-overlay").classList.remove("hidden");
-        }, 550);
+        }, 750);
       }
 
       function forceStopGame() {
         isPlaying = false;
+        isPausedForPopup = false;
         clearInterval(timerInterval);
         closeAllChildren();
+        document.getElementById("reopen-banner").classList.add("hidden");
         document.getElementById("modal-title").textContent = "無盡選擇";
+        document.getElementById("modal-desc").classList.remove("hidden");
+        document.getElementById("gameover-detail").classList.add("hidden");
         document.getElementById("start-overlay").classList.remove("hidden");
       }
 

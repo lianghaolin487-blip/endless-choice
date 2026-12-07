@@ -130,14 +130,19 @@
         }
       });
 
-      // 玩家點擊此視窗時，回傳給主視窗判定
+      // 若使用者誤按視窗右上角關閉按鈕，立刻通知主視窗補開
+      window.addEventListener("beforeunload", () => {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({ type: "OPTION_CLOSED", pos }, "*");
+        }
+      });
+
       function sendChoice() {
         if (window.opener && !window.opener.closed) {
           window.opener.postMessage({ type: "OPTION_CLICKED", pos }, "*");
         }
       }
 
-      // 即使焦點停留在子視窗上，按鍵盤也能順利遊玩
       window.addEventListener("keydown", (e) => {
         const keyMap = {
           ArrowUp: "top",
@@ -158,7 +163,6 @@
         }
       });
 
-      // 接收中央主視窗的換題與回饋指令
       window.addEventListener("message", (event) => {
         const data = event.data;
         if (!data || !data.type) return;
@@ -173,7 +177,6 @@
             labelEl.classList.remove("quiz-text");
             labelEl.textContent = data.label;
           } else {
-            // 快問快答模式隱藏大箭頭，讓文字有更大空間顯示
             arrowEl.style.display = "none";
             labelEl.classList.add("quiz-text");
             labelEl.textContent = data.label;
@@ -182,7 +185,7 @@
           document.body.classList.add(data.status);
           setTimeout(() => {
             document.body.classList.remove("correct", "wrong");
-          }, 250);
+          }, 450);
         }
       });
     </script>
