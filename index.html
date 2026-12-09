@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>無盡選擇 Endless Choice - 主畫面</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page-container">
+      <h1 class="brand-title">無盡選擇</h1>
+      <p class="subtitle">
+        多視窗極限反應挑戰！中央視窗顯示指令，螢幕<strong
+          >上下左右彈出 4 個獨立視窗</strong
+        >作為選項。<br />
+        越往後越快，還要提防關底 Boss 把你的選項視窗直接關掉！
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <strong>🪟 五視窗連動</strong>
+          <p>
+            電腦自動定位上下左右 4 個彈出視窗；手機自動切換單頁十字觸控模式。
+          </p>
+        </div>
+        <div class="feature-card">
+          <strong>⚡ 逐題極限加速</strong>
+          <p>
+            前 20 題反應時間越來越短，逐步解鎖逆向與否定指令，考驗瞬間判斷。
+          </p>
+        </div>
+        <div class="feature-card">
+          <strong>😈 Boss 關窗干擾</strong>
+          <p>
+            後 10 題 Boss 降臨，每題 50%
+            機率隨機關閉視窗，善用「一鍵召回」反擊！
+          </p>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <a href="./levels.html" class="btn-primary">🎮 進入關卡選擇</a>
+        <a href="./game.html?mode=quiz" class="btn-secondary"
+          >⚡ 自定義題庫快問快答（<span id="quiz-count">0</span> 題）</a
+        >
+        <button class="btn-secondary" onclick="openEditor()">
+          📝 編輯自定義題庫
+        </button>
+      </div>
+
+      <p style="margin-top: 22px; font-size: 0.82rem; color: #64748b">
+        💡
+        電腦遊玩建議將瀏覽器最大化，並允許本網站開啟「彈出式視窗」以獲得最佳五視窗體驗。
+      </p>
+    </main>
+
+    <!-- 自定義題庫編輯器彈窗 -->
+    <div class="overlay-card hidden" id="editor-overlay">
+      <div class="modal-box editor-box">
+        <h2 style="color: var(--accent-cyan); margin-bottom: 4px">
+          📝 自定義快問快答題庫
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem">
+          新增的題目會儲存在瀏覽器中，遊玩時選項會隨機分配至上下左右四個視窗。
+        </p>
+
+        <div class="form-grid">
+          <input
+            type="text"
+            id="q-input"
+            class="full"
+            placeholder="輸入題目（例如：CSS 中用來設定彈性盒子的屬性是？）"
+          />
+          <input
+            type="text"
+            id="opt-correct"
+            placeholder="✅ 正確答案（必填）"
+            style="border-color: #22c55e"
+          />
+          <input
+            type="text"
+            id="opt-wrong1"
+            placeholder="❌ 錯誤選項 1（必填）"
+          />
+          <input
+            type="text"
+            id="opt-wrong2"
+            placeholder="❌ 錯誤選項 2（必填）"
+          />
+          <input
+            type="text"
+            id="opt-wrong3"
+            placeholder="❌ 錯誤選項 3（必填）"
+          />
+        </div>
+
+        <div style="display: flex; gap: 10px">
+          <button
+            class="btn-primary"
+            style="padding: 10px"
+            onclick="addCustomQuestion()"
+          >
+            ＋ 新增題目
+          </button>
+          <button
+            class="btn-secondary"
+            style="width: auto; padding: 10px 16px; white-space: nowrap"
+            onclick="resetDefaultQuestions()"
+          >
+            恢復預設題庫
+          </button>
+        </div>
+
+        <div class="quiz-list" id="quiz-list"></div>
+        <button class="btn-secondary" onclick="closeEditor()">
+          完成並返回主畫面
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const DEFAULT_QUIZZES = [
+        {
+          q: "HTML 中哪個標籤用來引入外部 JavaScript？",
+          options: ["<script>", "<link>", "<style>", "<js>"],
+        },
+        {
+          q: "在瀏覽器中永久保存資料的 Web API 是？",
+          options: ["localStorage", "sessionTemp", "cookieCache", "windowSave"],
+        },
+        {
+          q: "CSS Grid 中用來定義欄位寬度的屬性是？",
+          options: [
+            "grid-template-columns",
+            "flex-direction",
+            "align-content",
+            "grid-gap-row",
+          ],
+        },
+        {
+          q: "JavaScript 監聽鍵盤按下的事件名稱是？",
+          options: ["keydown", "keypush", "keypressdown", "onkeyboard"],
+        },
+        {
+          q: "下列哪個 HTTP 狀態碼代表「找不到網頁」？",
+          options: ["404", "200", "500", "302"],
+        },
+        {
+          q: "開啟新瀏覽器彈出視窗的 JS 方法是？",
+          options: [
+            "window.open()",
+            "window.popup()",
+            "document.newTab()",
+            "screen.create()",
+          ],
+        },
+      ];
+
+      function loadQuizzes() {
+        const saved = localStorage.getItem("endless_choice_quizzes");
+        if (!saved) {
+          localStorage.setItem(
+            "endless_choice_quizzes",
+            JSON.stringify(DEFAULT_QUIZZES),
+          );
+          return [...DEFAULT_QUIZZES];
+        }
+        try {
+          return JSON.parse(saved);
+        } catch {
+          return [...DEFAULT_QUIZZES];
+        }
+      }
+
+      let quizBank = loadQuizzes();
+      updateCount();
+
+      function updateCount() {
+        document.getElementById("quiz-count").textContent = quizBank.length;
+      }
+
+      function openEditor() {
+        document.getElementById("editor-overlay").classList.remove("hidden");
+        renderList();
+      }
+
+      function closeEditor() {
+        document.getElementById("editor-overlay").classList.add("hidden");
+        updateCount();
+      }
+
+      function renderList() {
+        const el = document.getElementById("quiz-list");
+        if (quizBank.length === 0) {
+          el.innerHTML =
+            '<div style="color:#64748b; text-align:center; padding:20px;">目前無題目，請從上方新增</div>';
+          return;
+        }
+        el.innerHTML = quizBank
+          .map(
+            (item, idx) => `
+        <div class="quiz-item">
+          <div>
+            <strong>${idx + 1}. ${escapeHTML(item.q)}</strong><br>
+            <span style="color:#22c55e; font-size:0.8rem;">正解：${escapeHTML(item.options[0])}</span>
+            <span style="color:#64748b; font-size:0.8rem;"> / 干擾：${escapeHTML(item.options.slice(1).join("、"))}</span>
+          </div>
+          <button class="del-btn" onclick="deleteQuestion(${idx})">刪除</button>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      function addCustomQuestion() {
+        const q = document.getElementById("q-input").value.trim();
+        const c = document.getElementById("opt-correct").value.trim();
+        const w1 = document.getElementById("opt-wrong1").value.trim();
+        const w2 = document.getElementById("opt-wrong2").value.trim();
+        const w3 = document.getElementById("opt-wrong3").value.trim();
+        if (!q || !c || !w1 || !w2 || !w3) {
+          alert("請完整填寫題目與四個選項！");
+          return;
+        }
+        quizBank.unshift({ q, options: [c, w1, w2, w3] });
+        localStorage.setItem(
+          "endless_choice_quizzes",
+          JSON.stringify(quizBank),
+        );
+        [
+          "q-input",
+          "opt-correct",
+          "opt-wrong1",
+          "opt-wrong2",
+          "opt-wrong3",
+        ].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        renderList();
+      }
+
+      function deleteQuestion(idx) {
+        quizBank.splice(idx, 1);
+        localStorage.setItem(
+          "endless_choice_quizzes",
+          JSON.stringify(quizBank),
+        );
+        renderList();
+      }
+
+      function resetDefaultQuestions() {
+        if (confirm("確定要恢復預設題庫嗎？")) {
+          quizBank = [...DEFAULT_QUIZZES];
+          localStorage.setItem(
+            "endless_choice_quizzes",
+            JSON.stringify(quizBank),
+          );
+          renderList();
+        }
+      }
+
+      function escapeHTML(str) {
+        return str.replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[m],
+        );
+      }
+    </script>
+  </body>
+</html>

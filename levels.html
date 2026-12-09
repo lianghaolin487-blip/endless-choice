@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>無盡選擇 - 關卡選擇</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page-container">
+      <h1 class="brand-title" style="font-size: 2.1rem">選擇挑戰關卡</h1>
+      <p class="subtitle">
+        每關共 30 題：前 20 題逐題加速考驗反應，後 10 題迎戰關底 Boss 干擾機制！
+      </p>
+
+      <div class="level-grid">
+        <!-- 第一關（已實作開放） -->
+        <div class="level-card unlocked">
+          <div>
+            <span class="stage-badge" id="s1-badge">STAGE 1 • 開放挑戰</span>
+            <h3>第一關：初試啼聲</h3>
+            <ul>
+              <li>• 總題數：30 題（20 一般 ＋ 10 Boss）</li>
+              <li>• 題型：直接方向、否定、對面</li>
+              <li>• 節奏：前 20 題逐題加速（4.0s → 1.5s）</li>
+              <li>• Boss 技：50% 機率隨機關閉視窗</li>
+            </ul>
+            <div class="level-progress" id="s1-progress">
+              最高進度：尚未挑戰
+            </div>
+          </div>
+          <a
+            href="./game.html?stage=1"
+            class="btn-primary"
+            style="text-align: center; padding: 11px"
+            >🚀 挑戰第一關</a
+          >
+        </div>
+
+        <!-- 第二關（預留擴充） -->
+        <div class="level-card locked">
+          <div>
+            <span class="stage-badge locked-tag">STAGE 2 • 開發中</span>
+            <h3>第二關：視覺陷阱</h3>
+            <ul>
+              <li>• 新增「紅字反轉」干擾題型</li>
+              <li>• 更緊湊的加速曲線</li>
+              <li>• Boss 進階視窗干擾（敬請期待）</li>
+            </ul>
+          </div>
+          <button class="btn-secondary" disabled style="cursor: not-allowed">
+            🔒 尚未開放
+          </button>
+        </div>
+
+        <!-- 第三關（預留擴充） -->
+        <div class="level-card locked">
+          <div>
+            <span class="stage-badge locked-tag">STAGE 3 • 開發中</span>
+            <h3>第三關：無盡輪迴</h3>
+            <ul>
+              <li>• 加入「既不…也不…」雙重否定</li>
+              <li>• 假終點反轉與輪迴加速機制</li>
+              <li>• 最終魔王關卡（敬請期待）</li>
+            </ul>
+          </div>
+          <button class="btn-secondary" disabled style="cursor: not-allowed">
+            🔒 尚未開放
+          </button>
+        </div>
+      </div>
+
+      <div style="max-width: 260px; margin: 0 auto">
+        <a href="./index.html" class="btn-secondary">⬅️ 返回主畫面</a>
+      </div>
+    </main>
+
+    <script>
+      const s1Cleared = localStorage.getItem("ec_stage1_cleared") === "true";
+      const s1Best = Number(localStorage.getItem("ec_stage1_best") || 0);
+      const badgeEl = document.getElementById("s1-badge");
+      const progEl = document.getElementById("s1-progress");
+
+      if (s1Cleared) {
+        badgeEl.textContent = "🏆 STAGE 1 • 已通關";
+        badgeEl.classList.add("cleared");
+        progEl.textContent = "最高進度：30 / 30 題（已擊敗 Boss！）";
+        progEl.style.color = "#4ade80";
+      } else if (s1Best > 0) {
+        progEl.textContent = `最高進度：第 ${s1Best} / 30 題`;
+      }
+    </script>
+  </body>
+</html>

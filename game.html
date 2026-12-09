@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>無盡選擇 - 遊戲進行中</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- 頂部狀態與導覽列 -->
+    <header class="top-hud">
+      <div class="hud-group">
+        <div class="badge" id="stage-label">第一關</div>
+        <div class="badge">進度<span id="progress-val">0 / 30</span></div>
+        <div class="badge">分數<span id="score-val">0</span></div>
+      </div>
+      <div class="hud-group">
+        <button class="btn-icon" id="sound-toggle">🔊 音效：開</button>
+        <a href="./levels.html" class="btn-icon" onclick="cleanupBeforeLeave()"
+          >⬅️ 返回關卡</a
+        >
+      </div>
+    </header>
+
+    <!-- 遊戲核心舞台 -->
+    <div class="game-wrapper">
+      <!-- Boss 血條（後 10 題才顯示） -->
+      <div class="boss-hud hidden" id="boss-hud">
+        <div class="boss-hud-header">
+          <span>😈 關底 BOSS：視窗吞噬者</span>
+          <span id="boss-hp-text">HP 10 / 10</span>
+        </div>
+        <div class="boss-hp-track">
+          <div class="boss-hp-fill" id="boss-hp-fill"></div>
+        </div>
+      </div>
+
+      <!-- 中央題目視窗 -->
+      <main class="center-arena" id="arena">
+        <div class="timer-row">
+          <div class="timer-track">
+            <div class="timer-fill" id="timer-bar"></div>
+          </div>
+          <div class="timer-sec" id="timer-sec">4.0s</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="mode-tag" id="round-tag">READY</div>
+          <div class="prompt-text" id="prompt-text">準備挑戰</div>
+          <div class="sub-hint" id="sub-hint">
+            答題時若視窗被遮擋或關閉，請按下方召回按鈕
+          </div>
+        </div>
+
+        <!-- 一鍵召回視窗（永遠可按，支援 Space / R 快捷鍵） -->
+        <button class="recall-btn" id="recall-btn" onclick="recallAllWindows()">
+          🔄 一鍵召回所有視窗 (Space / R)
+        </button>
+
+        <!-- Boss 登場過場提示 -->
+        <div class="boss-intro-banner hidden" id="boss-intro">
+          <h2>⚠️ BOSS 來臨！</h2>
+          <p>
+            最後 10 題！Boss 每題有 50% 機率隨機關閉選項視窗。<br />視窗消失時，請立刻按下「一鍵召回視窗」！
+          </p>
+        </div>
+      </main>
+
+      <!-- 手機版單頁十字觸控區（窄螢幕自動顯示） -->
+      <div class="mobile-pad" id="mobile-pad">
+        <button
+          class="mobile-opt-btn m-top"
+          id="m-btn-top"
+          onclick="handlePlayerChoice('top')"
+        >
+          ⬆️ 上
+        </button>
+        <button
+          class="mobile-opt-btn m-left"
+          id="m-btn-left"
+          onclick="handlePlayerChoice('left')"
+        >
+          ⬅️ 左
+        </button>
+        <button
+          class="mobile-opt-btn m-right"
+          id="m-btn-right"
+          onclick="handlePlayerChoice('right')"
+        >
+          ➡️ 右
+        </button>
+        <button
+          class="mobile-opt-btn m-bottom"
+          id="m-btn-bottom"
+          onclick="handlePlayerChoice('bottom')"
+        >
+          ⬇️ 下
+        </button>
+      </div>
+    </div>
+
+    <!-- 開局準備 / 失敗結算 / 通關慶祝彈窗 -->
+    <div class="overlay-card" id="modal-overlay">
+      <div class="modal-box">
+        <h1 id="modal-title">第一關：初試啼聲</h1>
+        <p class="subtitle" id="modal-desc" style="margin-bottom: 16px">
+          前 20 題逐題加速，第 21～30 題 Boss 登場並有機率隨機關閉你的視窗！<br />
+          電腦版將彈出 4 個方位視窗；若視窗誤關或被 Boss 關閉，隨時按
+          <strong>「一鍵召回」</strong> 即可恢復。
+        </p>
+
+        <!-- 失敗時顯示當時題目與正確答案 -->
+        <div class="gameover-detail hidden" id="gameover-detail">
+          <div class="gameover-reason" id="go-reason">❌ 挑戰失敗</div>
+          <div class="detail-row q-row">
+            <span class="tag">當時題目</span><span id="go-question">-</span>
+          </div>
+          <div class="detail-row a-row">
+            <span class="tag">正確答案</span><strong id="go-answer">-</strong>
+          </div>
+          <div class="score-summary">
+            <div>
+              通過題數：<strong
+                id="go-progress"
+                style="color: #38bdf8; font-size: 1.15rem"
+                >0 / 30</strong
+              >
+            </div>
+            <div>
+              本次得分：<strong
+                id="go-score"
+                style="color: #22c55e; font-size: 1.15rem"
+                >0</strong
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="popup-warning" id="popup-warning">
+          ⚠️ <strong>偵測到瀏覽器阻擋了彈出視窗！</strong><br />
+          請點擊網址列右側的「封鎖彈出式視窗」圖示，選擇<strong>「永遠允許」</strong>後再點擊開始。
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="start-btn" onclick="startGame()">
+            🚀 開啟視窗並開始第一關
+          </button>
+          <a href="./levels.html" class="btn-secondary">📋 返回關卡選擇</a>
+          <a href="./index.html" class="btn-secondary">🏠 返回主畫面</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="./game.js"></script>
+  </body>
+</html>
